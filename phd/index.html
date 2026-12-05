@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chọn trường tiến sĩ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gọn, chính xác như bảng thông tin sân bay; chỉ mở chi tiết khi cần
+   IDEA: mỗi chương trình là một "chuyến bay" từ TP.HCM; bấm vào để mở thẻ lên máy bay (hồ sơ chi tiết)
+   PICTURE: bản đồ đường bay tới các thành phố đại học, độ đậm theo mức phù hợp
+   COLOUR and TYPE: xanh tín hiệu hàng không làm nền chính, cam ống gió làm điểm nhấn; Barlow Condensed + Be Vietnam Pro
+   LAYOUT: dải xanh (tiêu đề + bản đồ), thanh hướng học, danh sách gọn, ngăn kéo chi tiết, khay so sánh, các mục gập */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#121417,#eef0f2);--mute:light-dark(#56606b,#a3adb8);--blue:light-dark(#0057b8,#1d4f8f);--bl:light-dark(#0057b8,#7fb3ff);--blue2:light-dark(#e8f0fa,#1a2431);--acc:#ff5a1f;--line:light-dark(#dfe3e8,#2c323a);--soft:light-dark(#f4f6f9,#1a1e23);--ok:light-dark(#0f7a3d,#5fd08f);--bad:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+button,input,select{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+.small{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--blue);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,48px);align-items:center}
+.hero h1{font-size:clamp(34px,4.4vw,50px)}
+.who{display:inline-flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px}
+.who b{font-weight:600}
+.hero p{max-width:60ch;color:#dce8f7;margin:14px 0 0}
+.hero .fig{min-height:330px;border-radius:14px;background:rgba(255,255,255,.06)}
+.maptip{font-size:13px;color:#c5d7ee;margin-top:8px}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .fig{min-height:270px}}
+</style>
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <h1>Tiến sĩ ở Đông Á và Singapore: 18 chương trình cho hướng liên văn hóa, ngôn ngữ và giáo dục</h1>
+   <div class="who"><span><b>Hồ sơ:</b> ThS Giao tiếp liên văn hóa (tiếng Anh)</span><span><b>Công tác:</b> giảng viên tiếng Anh, Học viện Hàng không Việt Nam</span></div>
+   <p>Chọn hướng học, trang xếp hạng ngay. Bấm vào một trường để xem giáo sư, điều kiện tuyển sinh, học bổng và chi phí quy đổi VNĐ. Điểm phù hợp là đánh giá tương đối để so sánh, không phải xếp hạng chính thức.</p>
+  </div>
+  <div>
+   <div class="fig" id="mapfig"><svg id="map" role="img" aria-label="Bản đồ đường bay từ TP.HCM tới các thành phố có chương trình"></svg></div>
+   <div class="maptip">Bấm một thành phố để lọc. Đường càng đậm, trường ở đó càng hợp với lựa chọn hiện tại.</div>
+  </div>
+ </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px max(5vw,16px)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
+.seg button{min-height:40px;padding:6px 14px;border:0;border-radius:9px;background:transparent;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn[aria-expanded=true]{border-color:var(--ink)}
+.panel{display:none;border-top:1px solid var(--line);background:var(--soft)}
+.panel.open{display:block}
+.panel .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px 40px;padding:18px max(5vw,16px)}
+.w{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 2em;gap:10px;align-items:center}
+.w label{font-size:14px}.w output{text-align:right;font-weight:600}
+input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.chip{min-height:38px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.rates label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
+.rates input{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;font-variant-numeric:tabular-nums}
+.ph{font:600 20px "Barlow Condensed",sans-serif;margin:0 0 6px}
+</style>
+<nav class="bar" aria-label="Bộ lọc">
+ <div class="wrap">
+  <div class="seg" id="track" role="group" aria-label="Hướng học"></div>
+  <div class="seg" id="hh" role="group" aria-label="Tính chi phí cho"></div>
+  <button class="btn" id="tPrio" aria-expanded="false" aria-controls="pPrio">Ưu tiên &amp; bộ lọc</button>
+  <button class="btn" id="tRate" aria-expanded="false" aria-controls="pRate">Tỷ giá</button>
+ </div>
+ <div class="panel" id="pPrio">
+  <div class="wrap">
+   <div><p class="ph">Mức quan trọng (0–5)</p><div id="weights"></div>
+    <div class="chips" style="margin-top:10px"><button class="chip" data-p="ic">Mặc định: liên văn hóa</button><button class="chip" data-p="av">Gắn với hàng không</button><button class="chip" data-p="edu">Nghiêng về giáo dục</button><button class="chip" data-p="fam">Đi cùng gia đình</button></div></div>
+   <div><p class="ph">Quốc gia / vùng</p><div class="chips" id="fc"></div>
+    <label class="chip" style="display:inline-flex;align-items:center;gap:8px"><input type="checkbox" id="engOnly"> Chỉ chương trình học hoàn toàn bằng tiếng Anh</label>
+    <p class="small" id="cityNote"></p></div>
+  </div>
+ </div>
+ <div class="panel" id="pRate">
+  <div class="wrap">
+   <div style="grid-column:1/-1"><p class="ph">VNĐ cho 1 đơn vị ngoại tệ</p>
+    <div class="rates" id="rates"></div>
+    <p class="small">Mặc định theo tỷ giá chuyển khoản Vietcombank tham khảo đầu tháng 12/2026; TWD là ước tính. Sửa số nào, toàn trang tính lại ngay. <button class="chip" id="rReset">Khôi phục mặc định</button></p></div>
+  </div>
+ </div>
+</nav>
+
+<style>
+.list{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:3.2em minmax(0,1fr) minmax(0,9em) minmax(0,11em) 2.6em;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg);cursor:pointer;transition:border-color .15s}
+.row:hover{border-color:var(--bl)}
+.rk{font:700 34px/1 "Barlow Condensed",sans-serif;color:var(--bl)}
+.row h3{font-size:22px}.row .sub{font-size:14px;color:var(--mute);margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tag{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--blue2)}
+.tag.av{background:light-dark(#fff1e9,#3a2418);color:light-dark(#9a3412,#ffb38f)}
+.tag.warn{background:light-dark(#fdecea,#3a1d1b);color:var(--bad)}
+.sc{font:700 30px/1 "Barlow Condensed",sans-serif}.sc small{font-size:15px;color:var(--mute)}
+.mtr{height:6px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}.mtr i{display:block;height:100%;background:var(--acc)}
+.money b{display:block;font-weight:600;white-space:nowrap}.money span{font-size:13px;white-space:nowrap}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.ck{width:44px;height:44px;display:grid;place-items:center}.ck input{width:20px;height:20px;accent-color:var(--acc)}
+.empty{padding:30px;border:1px dashed var(--line);border-radius:14px;text-align:center;color:var(--mute)}
+@media(max-width:760px){.row{grid-template-columns:2.4em minmax(0,1fr) 2.6em}.row .mid,.row .money{grid-column:2/3}.rk{font-size:26px}}
+</style>
+<section class="band" id="rank">
+ <div class="wrap">
+  <h2 id="rankTitle">Xếp hạng</h2>
+  <p class="small" style="margin:-2px 0 14px">Bấm vào dòng để xem chi tiết. Tích ô cuối dòng để so sánh (tối đa 3). "Dư/thiếu" = học bổng trừ chi phí sống trung bình mỗi tháng.</p>
+  <div class="list" id="list"></div>
+ </div>
+</section>
+
+<style>
+.acc{border-top:1px solid var(--line)}
+.acc>details{border-bottom:1px solid var(--line)}
+.acc summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;min-height:56px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"+";font:600 26px/1 "Barlow Condensed",sans-serif;color:var(--acc)}
+.acc details[open]>summary::after{content:"–"}
+.acc summary h3{font-size:22px}.acc summary p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.inner{padding:0 0 18px;max-width:80ch}.inner ul{margin:6px 0;padding-left:20px}.inner li{margin:3px 0}
+.go{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.go button{font-size:13px;min-height:36px}
+</style>
+<section class="band" style="background:var(--soft)" id="huong">
+ <div class="wrap">
+  <h2>Hướng nghiên cứu và đề tài gợi ý</h2>
+  <p style="max-width:72ch;margin-top:0">Các hướng dưới đây nối nền tảng giao tiếp liên văn hóa với công việc ở Học viện Hàng không và nhu cầu 10–30 năm tới (Đề án đưa tiếng Anh thành ngôn ngữ thứ hai trong trường học, QĐ 2371/QĐ-TTg, chạy ba giai đoạn tới 2045). Mở từng hướng để xem đề tài mẫu và nơi phù hợp.</p>
+  <div class="acc" id="dirs"></div>
+ </div>
+</section>
+
+<section class="band" id="hocbong">
+ <div class="wrap">
+  <h2>Học bổng: số tiền, điều kiện, thời hạn</h2>
+  <div class="acc" id="sch"></div>
+ </div>
+</section>
+
+<style>
+.tl div{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tl b{font:600 20px "Barlow Condensed",sans-serif}
+.src{columns:2 320px;font-size:14px;padding-left:18px}.src li{break-inside:avoid;margin-bottom:6px}
+</style>
+<section class="band" style="background:var(--soft)" id="lotrinh">
+ <div class="wrap">
+  <h2>Lộ trình gợi ý 12 tháng tới</h2>
+  <div class="tl">
+   <div><b>12/2026 – 2/2027</b><span>Chốt 1–2 hướng; đọc 10–15 bài của giáo sư mục tiêu; thi IELTS (6.5 đủ cho Hồng Kông, cần 7.0 cho NIE Singapore; Rikkyo yêu cầu 6.5 mỗi kỹ năng).</span></div>
+   <div><b>2 – 3/2027</b><span>Nếu muốn nhập học 9/2027: nộp GKS (Hàn), Taiwan Scholarship, CSC qua các trường Trung Quốc.</span></div>
+   <div><b>4 – 6/2027</b><span>MEXT diện Đại sứ quán (Nhật) cho nhập học 4/2028. Điều kiện tuổi: dưới 35 tại ngày 1/4 năm nhập học.</span></div>
+   <div><b>6 – 8/2027</b><span>Email giáo sư Hồng Kông kèm đề cương 2–3 trang; chỉnh đề cương theo phản hồi (PolyU dùng mẫu RDC/1A).</span></div>
+   <div><b>1/9 – 1/12/2027</b><span>Nộp HKPFS đợt 2028/29 (đăng ký RGC trước, sau đó nộp hồ sơ đầy đủ ở trường, ghi mã tham chiếu). Đợt 2027/28 đã đóng ngày 1/12/2026.</span></div>
+   <div><b>Hai kỳ/năm</b><span>NUS và NIE nhận nhập học tháng 1 và tháng 8; học bổng xét cùng hồ sơ. Xem hạn từng kỳ trên trang trường.</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="nguon">
+ <div class="wrap">
+  <details><summary style="cursor:pointer;min-height:44px"><h2 style="display:inline">Nguồn</h2></summary>
+   <ul class="src" id="src"></ul>
+   <p class="small">Chi phí sinh hoạt là ước tính cho một người (ở ký túc xá hoặc thuê chung). Tên giáo sư lấy từ trang khoa; nên kiểm tra họ còn nhận nghiên cứu sinh trước khi gửi email.</p>
+  </details>
+ </div>
+</section>
+
+<style>
+.tray{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;display:none;gap:10px;align-items:center;padding:10px 12px 10px 16px;border-radius:14px;background:var(--ink);color:var(--bg);box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:calc(100% - 24px)}
+.tray.on{display:flex}.tray span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scrim{position:fixed;inset:0;background:rgba(10,14,20,.45);z-index:40;display:none}.scrim.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);z-index:50;background:var(--bg);box-shadow:-10px 0 40px rgba(0,0,0,.2);transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{padding:18px 20px 0;border-bottom:1px solid var(--line)}
+.dh .top{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+.dh h2{font-size:30px;margin:0}.dh .sub{color:var(--mute);font-size:14px;margin:4px 0 10px}
+.x{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:22px;line-height:1}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;min-height:44px;padding:8px 12px;border:0;border-bottom:3px solid transparent;background:none;cursor:pointer;font-size:14px;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc);font-weight:600}
+.db{overflow-y:auto;padding:18px 20px 40px;flex:1}
+.db h4{margin:16px 0 6px;font-size:14px;color:var(--mute);font-weight:600}
+.db ul{margin:0;padding-left:20px}.db li{margin:4px 0}
+.kv{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:8px 14px;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-variant-numeric:tabular-nums}
+.prof{border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.prof summary{cursor:pointer;list-style:none;padding:12px 14px;display:grid;gap:2px}
+.prof summary::-webkit-details-marker{display:none}
+.prof summary b{font-size:16px}.prof summary span{font-size:13px;color:var(--mute)}
+.prof .pi{padding:0 14px 14px;font-size:15px}
+.fit{border-left:3px solid var(--acc);padding:2px 0 2px 10px;margin:8px 0}
+.callout{background:var(--blue2);border-radius:10px;padding:12px 14px;font-size:15px;margin-top:12px}
+</style>
+<div class="tray" id="tray" role="region" aria-label="Khay so sánh"><span id="trayTxt"></span><button class="btn pri" id="trayGo">So sánh</button><button class="btn" id="trayClr" style="background:transparent;color:inherit">Xóa</button></div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" aria-hidden="true">
+ <div class="dh"><div class="top"><div><h2 id="dTitle"></h2><div class="sub" id="dSub"></div></div><button class="x" id="dClose" aria-label="Đóng">×</button></div><div class="tabs" id="dTabs" role="tablist"></div></div>
+ <div class="db" id="dBody"></div>
+</aside>
+
+<script>
+{
+const RATES0={USD:26080,SGD:20149,HKD:3288,JPY:163,KRW:17.73,TWD:830,CNY:3830};
+const SYM={USD:'US$',SGD:'S$',HKD:'HK$',JPY:'¥',KRW:'₩',TWD:'NT$',CNY:'RMB '};
+const HH=[[1,'1 người'],[1.6,'2 vợ chồng'],[2.1,'Gia đình có con']];
+const TRACKS=[['all','Tất cả'],['ic','Giao tiếp liên văn hóa'],['al','Ngôn ngữ học ứng dụng / TESOL'],['edu','Giáo dục']];
+const W=[['ic','Giao tiếp liên văn hóa'],['edu','Giáo dục'],['av','Liên quan hàng không'],['fi','Học bổng hào phóng'],['re','Sức mạnh nghiên cứu'],['co','Chi phí sống thấp'],['la','Học hoàn toàn bằng tiếng Anh']];
+const PRE={ic:{ic:5,edu:3,av:3,fi:4,re:3,co:2,la:3},av:{ic:4,edu:2,av:5,fi:3,re:3,co:2,la:3},edu:{ic:2,edu:5,av:2,fi:4,re:4,co:2,la:3},fam:{ic:3,edu:3,av:2,fi:5,re:2,co:5,la:3}};
+const CITY={'Hong Kong':[114.17,22.3,'Hồng Kông'],'Singapore':[103.8,1.35,'Singapore'],'Tokyo':[139.7,35.7,'Tokyo'],'Hiroshima':[132.5,34.4,'Hiroshima'],'Seoul':[127,37.6,'Seoul'],'Taipei':[121.5,25.03,'Đài Bắc'],'Shanghai':[121.47,31.23,'Thượng Hải'],'Beijing':[116.4,39.9,'Bắc Kinh']};
+const LIVE={'Hong Kong':[10000,15000],'Singapore':[1800,2600],'Tokyo':[150000,220000],'Hiroshima':[100000,150000],'Seoul':[1200000,1800000],'Taipei':[20000,30000],'Shanghai':[4500,7000],'Beijing':[4000,6500]};
+
+const SCH={
+ hkpfs:{n:'Hong Kong PhD Fellowship Scheme (HKPFS)',cur:'HKD',m:28700,amt:'HK$28,700/tháng + HK$14,400/năm cho hội nghị, đi lại nghiên cứu (đợt 2027/28), tối đa 3 năm; nhiều trường cộng thêm miễn học phí và tiền thưởng',who:'Mọi quốc tịch, nộp PhD toàn thời gian ở 8 trường công lập Hồng Kông; khoảng 400 suất mỗi năm',age:'Không giới hạn tuổi',when:'Mở 1/9, đóng 1/12 hằng năm. Đợt 2027/28 đã đóng 1/12/2026; mục tiêu là đợt 2028/29.',how:'Đăng ký trên hệ thống RGC để lấy mã tham chiếu, sau đó nộp hồ sơ PhD đầy đủ ở trường, ghi mã này. Hồ sơ trượt HKPFS vẫn được trường xét học bổng thường.',url:'https://careerservices.fas.harvard.edu/jobs/research-grants-council-of-hong-kong-hong-kong-phd-fellowship-schemehkpfs-2027-28-academic-year/'},
+ cuhks:{n:'CUHK Postgraduate Studentship',cur:'HKD',m:19100,amt:'HK$229,200/năm (2026–27), khoảng HK$19,100/tháng',who:'Nghiên cứu sinh toàn thời gian đủ điều kiện, xét cùng thư mời nhập học',age:'Không nêu',when:'Theo hạn nộp hồ sơ PhD của CUHK',how:'Tự động xét khi nộp hồ sơ.',url:'https://eng.cuhk.edu.hk/study/rpg/phd-els/scholarships/'},
+ nie:{n:'NIE PhD Scholarship (NTU, Singapore)',cur:'SGD',m:3000,amt:'S$3,000/tháng cho sinh viên quốc tế, tăng tới S$500 sau kỳ thi đủ điều kiện (QE); trả học phí; không ràng buộc phục vụ. Hồ sơ xuất sắc có thể được NPGS S$4,300/tháng.',who:'Ứng viên PhD toàn thời gian tại NIE',age:'Không nêu',when:'Nhập học tháng 1 và tháng 8',how:'Đánh dấu học bổng ngay trong đơn nhập học.',url:'https://www.ntu.edu.sg/nie/admissions/graduate-education/scholarships-awards/nie-phd-scholarship'},
+ nusa:{n:'NUS ASEAN Research Scholarship',cur:'SGD',m:3000,amt:'S$3,000/tháng, lên S$3,500 sau QE; miễn toàn bộ học phí; không ràng buộc phục vụ',who:'Sinh viên quốc tịch ASEAN làm PhD tại NUS (có Việt Nam)',age:'Không nêu',when:'Nhập học tháng 1 và tháng 8',how:'Xét cùng hồ sơ nhập học; phải làm trợ giảng hoặc trợ lý nghiên cứu.',url:'https://nusgs.nus.edu.sg/scholarships/nus-asean-research-scholarship'},
+ mext:{n:'MEXT (Học bổng Chính phủ Nhật)',cur:'JPY',m:145000,amt:'¥145,000/tháng cho nghiên cứu sinh tiến sĩ; miễn phí thi, nhập học, học phí; vé máy bay khứ hồi',who:'Có bằng thạc sĩ (đủ 18 năm học cho bậc tiến sĩ)',age:'Dưới 35 tuổi tại 1/4 năm nhập học (đợt 2027: sinh từ 2/4/1992 trở về sau)',when:'Diện Đại sứ quán: khoảng tháng 4–6, nhập học tháng 4 hoặc 10 năm sau. Diện trường giới thiệu: theo lịch từng trường.',how:'Nộp qua Đại sứ quán Nhật tại Việt Nam, hoặc được trường Nhật giới thiệu (ICU, Waseda… có mẫu riêng).',url:'https://www.in.emb-japan.go.jp/education/Research_Student.html'},
+ gks:{n:'Global Korea Scholarship (GKS-G)',cur:'KRW',m:1380000,amt:'16,56 triệu KRW/năm (khoảng 1,38 triệu/tháng); học phí, vé máy bay, 1 năm học tiếng Hàn',who:'Thạc sĩ trở lên cho bậc tiến sĩ',age:'Có giới hạn tuổi, xem hướng dẫn năm nộp',when:'Đợt 2026 diện Đại sứ quán nhận hồ sơ 12–25/2/2026',how:'Qua Đại sứ quán Hàn Quốc hoặc diện trường. Tiến sĩ kéo dài 4 năm (1 năm tiếng Hàn + 3 năm).',url:'https://gksscholarship.com/tag/gks-scholarship-2026-graduate/'},
+ tw:{n:'Taiwan Scholarship (Bộ Giáo dục Đài Loan)',cur:'TWD',m:20000,amt:'NT$20,000/tháng; trả học phí tới NT$40,000 mỗi học kỳ. Học bổng MOE Elite: NT$25,000/tháng.',who:'Sinh viên quốc tế xin học bậc đại học trở lên',age:'Không nêu',when:'Thường tháng 2–3; nộp riêng hồ sơ cho trường',how:'Nộp đồng thời cho văn phòng đại diện Đài Loan và cho trường.',url:'https://www.roc-taiwan.org/uploads/sites/109/2026/01/2026_Taiwan_Scholarship_Program_Guidelines.pdf'},
+ csc:{n:'Chinese Government Scholarship (CSC)',cur:'CNY',m:3500,amt:'3.500 RMB/tháng cho tiến sĩ; miễn học phí, ký túc xá, bảo hiểm',who:'Có thạc sĩ',age:'Tiến sĩ: không quá 40 tuổi',when:'Khoảng tháng 12 – tháng 3, tùy trường',how:'Nộp trên hệ thống CSC kèm mã trường (Agency No.) và hồ sơ ở trường.',url:'https://intlstu.sufe.edu.cn/2d/f8/c12474a208376/page.htm'},
+ icut:{n:'ICU Torch Relay Scholarship',cur:'JPY',m:0,amt:'Tối đa 1/3 học phí và phí cơ sở hằng năm',who:'Ứng viên sau đại học của ICU',age:'Không nêu',when:'Nộp cùng hồ sơ nhập học',how:'Đánh dấu khi nộp hồ sơ.',url:'https://www.icu.ac.jp/en/gs/admissions/admissions_link/faq_for_admissions.html'},
+ snu:{n:'SNU Graduate Scholarship for Excellent Foreign Students (GSFS)',cur:'KRW',m:0,amt:'Miễn toàn bộ học phí',who:'Sinh viên quốc tế xuất sắc, do khoa đề cử',age:'Không nêu',when:'Cùng hồ sơ nhập học',how:'Khoa đề cử.',url:'https://www.globaladmissions.com/program/education/88Y1LE1Q'}
+};
+
+const P=[
+ {id:'polyu',s:'Hong Kong Polytechnic University (PolyU)',p:'PhD – Department of English and Communication',c:'Hồng Kông',city:'Hong Kong',tr:['ic','al'],eng:1,cur:'HKD',sch:['hkpfs'],stip:28700,tui:94000,tuiN:'HK$94,000/năm nếu không có học bổng; HK$47,000 nếu có học bổng; được miễn khi đậu HKPFS',
+  sc:{ic:5,edu:3,av:5,fi:5,re:5,co:2,la:5},
+  sum:'Nơi duy nhất trong danh sách có cả nhóm giao tiếp liên văn hóa lẫn nhóm tiếng Anh hàng không mạnh. Khoa có hướng "Area Studies and Intercultural Communication" và Trung tâm Giao tiếp nghề nghiệp bằng tiếng Anh (RCPCE).',
+  prof:[
+   {n:'Dr Hyejeong Kim',t:'Research Assistant Professor',a:'Tiếng Anh làm ngôn ngữ chung (ELF), giao tiếp liên văn hóa, tiếng Anh chuyên ngành (giao tiếp phi công – kiểm soát viên không lưu), kiểm tra ngôn ngữ',fit:'Khớp nhất với hồ sơ: vừa liên văn hóa vừa hàng không. Có thể làm đề tài về giao tiếp tiếng Anh của nhân lực hàng không Việt Nam.',w:['Aviation English as a Global Lingua Franca (Cambridge, 2026)','Discovering Intercultural Communication (Palgrave, 2021, với Penry Williams)','Kim & Elder (2015), Language Testing: phản hồi của thí sinh Hàn Quốc về bài thi tiếng Anh hàng không'],u:'https://polyu.edu.hk/engl/people/academic-staff/dr-hyejeong-kim',note:'Chức danh research track: hỏi khoa về vai trò hướng dẫn chính, có thể đồng hướng dẫn với GS Friginal.'},
+   {n:'Prof. Eric Friginal',t:'Trưởng khoa; RCPCE',a:'Ngôn ngữ học ngữ liệu, giao tiếp nghề nghiệp, tiếng Anh hàng không',fit:'Người dẫn dắt mảng tiếng Anh hàng không của khoa.',w:['Đồng biên tập Global Aviation English Research (Bloomsbury, 2024)','Dẫn đoàn PolyU trình bày tại hội thảo GEIA lần 12 (Rio de Janeiro, 11/2025)'],u:'https://www.polyu.edu.hk/engl/news-and-events/news/2025/20251211---geia-presentation-rio-de-janeiro/'},
+   {n:'Prof. Guangwei Hu',t:'Professor',a:'Giảng dạy bằng tiếng Anh (EMI), năng lực học thuật, đánh giá ngôn ngữ, chính sách ngôn ngữ trong giáo dục, viết L2',fit:'Phù hợp nếu theo hướng EMI ở trường chuyên ngành (giáo dục + ngôn ngữ).',w:[],u:'https://www.polyu.edu.hk/en/engl/people/academic-staff/prof-guangwei-hu'},
+   {n:'Dr Jeffry Oktavianus',t:'Hướng dẫn chính tiềm năng, mảng liên văn hóa',a:'Ngôn ngữ và di cư',fit:'Lựa chọn thêm trong nhóm liên văn hóa.',w:[],u:'https://www.polyu.edu.hk/en/engl/research/research-overview/area-studies-and-intercultural-communication'}],
+  adm:['Có thạc sĩ; MPhil hoặc thạc sĩ có luận văn nghiên cứu thì học PhD 3 năm, nếu không thường là PhD 4 năm','IELTS tổng ≥6.5 hoặc TOEFL iBT ≥80 (giá trị 2 năm) nếu bằng cấp không học bằng tiếng Anh','Đề cương nghiên cứu theo mẫu RDC/1A','Lệ phí hồ sơ HK$300; phí đăng ký HK$15,000 khi nhận offer (hoàn lại nếu có học bổng miễn học phí)','Nên liên hệ giáo sư trước khi nộp'],
+  hi:['Đã có luận án tiến sĩ về tiếng Anh bảo dưỡng tàu bay dựa trên ngữ liệu','Tổ chức hội nghị ICAEA 2024 (Hiệp hội Tiếng Anh Hàng không Dân dụng Quốc tế)'],
+  risk:['HKPFS rất cạnh tranh','GS Hans Ladegaard (liên văn hóa) đã chuyển sang EdUHK'],
+  src:[['Dr Hyejeong Kim','https://polyu.edu.hk/engl/people/academic-staff/dr-hyejeong-kim'],['PolyU – yêu cầu tiếng Anh RPg','https://polyu.edu.hk/study/pg/research-postgraduate/admission-requirements-rpg'],['PolyU – học phí RPg','https://www.polyu.edu.hk/study/pg/research-postgraduate/tuition-fee-and-registration-fee-rpg'],['PolyU HKPFS','https://www.polyu.edu.hk/gs/hkpfs/']]},
+ {id:'eduhk',s:'Education University of Hong Kong (EdUHK)',p:'PhD – English Language Education / Linguistics and Modern Language Studies',c:'Hồng Kông',city:'Hong Kong',tr:['ic','al','edu'],eng:1,cur:'HKD',sch:['hkpfs'],stip:28700,tui:47000,tuiN:'≈HK$47,000/năm diện UGC; miễn khi đậu HKPFS',
+  sc:{ic:5,edu:5,av:2,fi:4,re:4,co:2,la:5},
+  sum:'Gom được cả ba hướng: liên văn hóa (GS Ladegaard), công nghệ trong dạy ngoại ngữ (GS Stockwell) và đánh giá ngôn ngữ (TS Xie Qin), trong một trường sư phạm.',
+  prof:[
+   {n:'Prof. Hans J. Ladegaard',t:'Trưởng khoa English Language Education',a:'Ngôn ngữ học xã hội, tâm lý học xã hội của ngôn ngữ, giao tiếp liên văn hóa và liên nhóm, thái độ ngôn ngữ và định kiến, quốc tế hóa đại học',fit:'Khớp trực tiếp với bằng thạc sĩ liên văn hóa. Đã hướng dẫn hơn 50 luận án PhD/MPhil; có thể mở rộng sang thái độ với giọng tiếng Anh Việt trong ngành hàng không.',w:['Language and Intercultural Communication in the Workplace (Routledge, 2017, với Jenks)','Ladegaard (2022), Language and Intercultural Communication: trải nghiệm liên văn hóa của sinh viên ở đại học Hồng Kông','Đồng biên tập nhiều số tạp chí Language and Intercultural Communication (2023–2024)'],u:'https://www.eduhk.hk/fhm/research-and-knowledge-transfer/fhm-researchers/fhm-researchers-prof-ladegaard-hans-j',note:'Từng là Trưởng khoa ENGL ở PolyU (2015–2021).'},
+   {n:'Prof. Glenn Stockwell',t:'Professor, Linguistics and Modern Language Studies',a:'Học ngoại ngữ có máy tính và thiết bị di động hỗ trợ (CALL, MALL), động lực, tự chủ người học, viết có AI hỗ trợ',fit:'Hợp nếu muốn thêm yếu tố công nghệ/AI vào đề tài liên văn hóa.',w:['Mobile Assisted Language Learning (Cambridge, 2022), á quân giải BAAL Book Award 2023','Tổng biên tập tạp chí Computer Assisted Language Learning'],u:'https://www.eduhk.hk/fhm/research-and-knowledge-transfer/fhm-researchers/fhm-researchers-prof-stockwell-glenn',note:'Trước đây là giáo sư ở Waseda.'},
+   {n:'Dr Xie Qin',t:'Assistant Professor',a:'Đánh giá ngôn ngữ, chẩn đoán viết học thuật, năng lực đánh giá của giáo viên',fit:'Hợp nếu đề tài có phần đo lường năng lực liên văn hóa hoặc tiếng Anh nghề nghiệp. Nhận cả PhD và EdD.',w:['Phó tổng biên tập Language Assessment Quarterly'],u:'https://www.eduhk.hk/fhm/page/detail/4738'},
+   {n:'Dr Pauline Mak',t:'Associate Head, English Language Education',a:'Đánh giá qua portfolio, giáo dục tiếng Anh',fit:'Hướng giáo dục, phát triển giáo viên.',w:[],u:'https://www.eduhk.hk/fhm/page/detail/4737'}],
+  adm:['Có thạc sĩ phù hợp','Chứng chỉ tiếng Anh theo yêu cầu của Graduate School','Đề cương nghiên cứu; nên liên hệ giáo sư trước'],
+  hi:['Trường chuyên về giáo dục: hợp nếu muốn đề tài vừa ngôn ngữ vừa sư phạm'],risk:['Ít gắn trực tiếp với hàng không'],
+  src:[['Prof Ladegaard – EdUHK','https://www.eduhk.hk/fhm/research-and-knowledge-transfer/fhm-researchers/fhm-researchers-prof-ladegaard-hans-j'],['Prof Stockwell – EdUHK','https://www.eduhk.hk/fhm/research-and-knowledge-transfer/fhm-researchers/fhm-researchers-prof-stockwell-glenn']]},
+ {id:'hkue',s:'The University of Hong Kong (HKU)',p:'PhD – Faculty of Education',c:'Hồng Kông',city:'Hong Kong',tr:['edu','al'],eng:1,cur:'HKD',sch:['hkpfs'],stip:28700,tui:47000,tuiN:'HK$47,000/năm (2026/27); người đậu HKPFS được miễn và nhận thêm HK$40,000 năm đầu',
+  sc:{ic:3,edu:5,av:1,fi:5,re:5,co:2,la:5},
+  sum:'Khoa giáo dục hàng đầu châu Á, mạnh về giáo dục đại học, EMI và AI trong giáo dục.',
+  prof:[
+   {n:'Prof. Cecilia K. Y. Chan',t:'Professor',a:'Chính sách và sư phạm giáo dục đại học, đánh giá, học qua trải nghiệm, AI, kỹ năng nghề nghiệp',fit:'Hợp đề tài về năng lực liên văn hóa và kỹ năng nghề của sinh viên ngành hàng không.',w:[],u:'https://web.edu.hku.hk/research-expertise/higher-education-policy-and-practice'},
+   {n:'Prof. Kevin W. H. Tai',t:'Assistant Professor',a:'Đa ngữ, translanguaging, EMI, diễn ngôn lớp học',fit:'Hợp đề tài EMI ở trường chuyên ngành.',w:[],u:'https://web.edu.hku.hk/research-expertise/literacies-and-languages'},
+   {n:'Prof. Yongyan Li',t:'Trưởng nhóm Literacies and Languages',a:'Năng lực viết học thuật, tiếng Anh cho xuất bản nghiên cứu, phát triển giảng viên EAP',fit:'Hợp hướng phát triển giảng viên tiếng Anh.',w:[],u:'https://web.edu.hku.hk/research-expertise/literacies-and-languages'},
+   {n:'Prof. Rui Yang',t:'Trưởng khoa (Dean)',a:'Chính sách giáo dục đại học',fit:'Quốc tế hóa giáo dục đại học.',w:[],u:'https://web.edu.hku.hk/research-expertise/higher-education-policy-and-practice'}],
+  adm:['Có thạc sĩ; đề cương nghiên cứu','Chứng chỉ tiếng Anh theo Graduate School'],hi:['Gói Presidential PhD Scholarship cho người đậu HKPFS'],risk:['Cạnh tranh nhất Hồng Kông'],
+  src:[['HKU HKPFS','https://gradsch.hku.hk/hkpfs'],['HKU Higher Education Policy and Practice','https://web.edu.hku.hk/research-expertise/higher-education-policy-and-practice']]},
+ {id:'hkueng',s:'The University of Hong Kong (HKU)',p:'PhD – School of English',c:'Hồng Kông',city:'Hong Kong',tr:['ic'],eng:1,cur:'HKD',sch:['hkpfs'],stip:28700,tui:47000,tuiN:'HK$47,000/năm; miễn khi đậu HKPFS',
+  sc:{ic:4,edu:2,av:1,fi:5,re:5,co:2,la:5},
+  sum:'Phương án liên văn hóa thuần ngôn ngữ học ở HKU.',
+  prof:[{n:'Prof. Tong King Lee',t:'Professor',a:'Các biến thể tiếng Anh Đông Á, giao tiếp liên văn hóa và phi ngôn từ',fit:'Hợp đề tài về giao tiếp phi ngôn từ, liên văn hóa giữa tiếp viên và hành khách.',w:[],u:'https://gradsch.hku.hk/sites/default/files/content/3_prospective_students/programmes/List_of_intending_supervisors_Arts_Oct_2025.pdf'}],
+  adm:['Có thạc sĩ; đề cương nghiên cứu'],hi:['Có chương trình PhD liên kết HKU–King\'s College London'],risk:['Ít người hướng dẫn liên văn hóa hơn PolyU/EdUHK'],
+  src:[['HKU Arts – danh sách người hướng dẫn','https://gradsch.hku.hk/sites/default/files/content/3_prospective_students/programmes/List_of_intending_supervisors_Arts_Oct_2025.pdf']]},
+ {id:'cityu',s:'City University of Hong Kong (CityU)',p:'PhD – Department of English',c:'Hồng Kông',city:'Hong Kong',tr:['ic','al'],eng:1,cur:'HKD',sch:['hkpfs'],stip:28700,tui:46992,tuiN:'HK$46,992/năm diện UGC (2026/27); người đậu HKPFS được trường tặng học phí năm đầu',
+  sc:{ic:4,edu:3,av:2,fi:4,re:4,co:2,la:5},
+  sum:'Mạnh về giao tiếp nghề nghiệp và tiếng Anh chuyên ngành; hướng nghiên cứu của khoa có ghi rõ giao tiếp liên văn hóa và EMI.',
+  prof:[
+   {n:'Prof. Christoph Hafner',t:'Trưởng khoa',a:'Tiếng Anh chuyên ngành, ngôn ngữ và pháp luật, năng lực số, đa phương thức, công nghệ trong học ngôn ngữ',fit:'Hợp đề tài giao tiếp nghề nghiệp trong ngành hàng không.',w:[],u:'https://www.en.cityu.edu.hk/our-people'},
+   {n:'Dr Jack Pun',t:'Giảng viên, Department of English',a:'EMI, giao tiếp trong y tế',fit:'Hợp đề tài EMI.',w:[],u:'https://www.cityu.edu.hk/class/media_events/magazine/issue13/en/EMI-Research-Generates-Social-Impacts-in-Healthcare-and-Secondary-Education.html'}],
+  adm:['Có thạc sĩ; đề cương nghiên cứu'],hi:['Đề tài tác động RAE 2026 của khoa về giao tiếp bàn giao lâm sàng: gần với giao tiếp an toàn trong hàng không'],risk:['Chưa thấy nhóm hàng không riêng'],
+  src:[['CityU English – PhD','https://www.en.cityu.edu.hk/PhD-studies/PhD-studies-Department-English'],['CityU HKPFS, chi phí','https://www.cityu.edu.hk/csci/academic-programmes/research-degree-programmes/hong-kong-phd-fellowship-scheme']]},
+ {id:'cuhk',s:'The Chinese University of Hong Kong (CUHK)',p:'PhD Education hoặc PhD Applied English Linguistics',c:'Hồng Kông',city:'Hong Kong',tr:['edu','al'],eng:1,cur:'HKD',sch:['cuhks','hkpfs'],stip:19100,tui:47000,tuiN:'HK$47,000 (2026/27), HK$49,500 (2027/28)',
+  sc:{ic:3,edu:5,av:1,fi:4,re:5,co:2,la:4},
+  sum:'Có học bổng studentship riêng của trường (khoảng HK$19,100/tháng), là lựa chọn dự phòng tốt nếu trượt HKPFS.',
+  prof:[{n:'Dr Haerim Hwang',t:'Điều phối sau đại học, Applied English Linguistics',a:'Đầu mối liên hệ cho PhD ngôn ngữ học ứng dụng',fit:'Hỏi về người hướng dẫn phù hợp với đề tài liên văn hóa.',w:[],u:'https://eng.cuhk.edu.hk/?p=4696'}],
+  adm:['PhD Education: nên có chứng chỉ sư phạm (PGDE) hoặc kinh nghiệm giảng dạy tương đương','Có thể phải thi viết đầu vào do khoa tổ chức'],hi:['Studentship xét tự động cùng hồ sơ'],risk:['Cần tự tìm người hướng dẫn liên văn hóa'],
+  src:[['CUHK PhD Education','https://www.gs.cuhk.edu.hk/programmes/education/phd-education'],['CUHK học bổng English','https://eng.cuhk.edu.hk/study/rpg/phd-els/scholarships/']]},
+ {id:'nie',s:'National Institute of Education (NIE), NTU',p:'PhD – English Language & Literature hoặc Policy, Curriculum & Leadership',c:'Singapore',city:'Singapore',tr:['al','edu'],eng:1,cur:'SGD',sch:['nie'],stip:3000,tui:0,tuiN:'Học bổng trả học phí',
+  sc:{ic:3,edu:5,av:2,fi:4,re:5,co:1,la:5},
+  sum:'Viện sư phạm quốc gia Singapore: hợp nếu nghiêng về giáo dục và chính sách.',
+  prof:[
+   {n:'Assoc Prof Vahid Aryadoust',t:'Trưởng chương trình English Language & Literature',a:'Kiểm tra đánh giá ngôn ngữ, đo lường',fit:'Hợp đề tài đo năng lực giao tiếp liên văn hóa.',w:[],u:'https://www.ntu.edu.sg/admissions/graduate/programme/doctor-of-philosophy-arts-education-and-sciences'},
+   {n:'Asst Prof Chang Wen-Chia',t:'Trưởng chương trình Policy, Curriculum & Leadership',a:'Chính sách, chương trình, lãnh đạo giáo dục',fit:'Hợp đề tài chính sách ngôn ngữ trong đại học.',w:[],u:'https://www.ntu.edu.sg/spms/admissions/grad/detail/doctor-of-philosophy-arts-education-and-sciences'},
+   {n:'Assoc Prof Jasmine B.-Y. Sim',t:'Trưởng khoa Policy, Curriculum & Leadership',a:'Giáo dục',fit:'Đầu mối khoa.',w:[],u:'https://ntu.edu.sg/nie/about-us/academic-groups/policy-curriculum-and-leadership/our-faculty'}],
+  adm:['IELTS ≥7.0 hoặc TOEFL iBT ≥100','Cần điểm GRE nếu không tốt nghiệp đại học ở Singapore','Phỏng vấn; nhập học tháng 1 và tháng 8','Bắt buộc học phần dạy nhóm nhỏ và tiếng Anh sau đại học (có thể xin miễn)'],
+  hi:['Học bổng không ràng buộc phục vụ'],risk:['GRE là rào cản lớn','Chi phí sống cao'],
+  src:[['NIE PhD','https://www.ntu.edu.sg/admissions/graduate/programme/doctor-of-philosophy-arts-education-and-sciences'],['NIE PhD Scholarship','https://www.ntu.edu.sg/nie/admissions/graduate-education/scholarships-awards/nie-phd-scholarship']]},
+ {id:'nus',s:'National University of Singapore (NUS)',p:'PhD in English Language and Linguistics',c:'Singapore',city:'Singapore',tr:['ic','al'],eng:1,cur:'SGD',sch:['nusa'],stip:3000,tui:0,tuiN:'Miễn khi có học bổng',
+  sc:{ic:4,edu:2,av:1,fi:4,re:5,co:1,la:5},
+  sum:'Mạnh về ngôn ngữ học xã hội, hệ tư tưởng ngôn ngữ và tiếng Anh thế giới; có học bổng riêng cho người ASEAN.',
+  prof:[
+   {n:'Joseph Park Sung-Yul',t:'Department of English, Linguistics and Theatre Studies',a:'Hệ tư tưởng ngôn ngữ, ngôn ngữ và toàn cầu hóa',fit:'Hợp đề tài về giá trị của tiếng Anh với nhân lực hàng không Việt Nam.',w:[],u:'https://fass.nus.edu.sg/elts/?p=1055'},
+   {n:'Anne Pakir',t:'',a:'Ngôn ngữ học xã hội, chính sách và quy hoạch ngôn ngữ, tiếng Anh thế giới',fit:'Hợp đề tài chính sách tiếng Anh (Đề án 2371).',w:[],u:'https://fass.nus.edu.sg/elts/?p=1055'},
+   {n:'Mie Hiramoto',t:'',a:'Ngôn ngữ học tiếp xúc, ngôn ngữ học xã hội, nhân học ngôn ngữ',fit:'Hướng văn hóa – ngôn ngữ.',w:[],u:'https://fass.nus.edu.sg/elts/about/faculty'},
+   {n:'Michelle M. Lazar',t:'',a:'Phân tích diễn ngôn phê phán, giới, truyền thông',fit:'Phân tích diễn ngôn.',w:[],u:'https://fass.nus.edu.sg/elts/about/faculty'}],
+  adm:['Thời gian tối đa 60 tháng','Người nhận học bổng phải sống ở Singapore suốt thời gian học bổng','Phải làm trợ giảng/trợ lý nghiên cứu'],hi:['Không ràng buộc phục vụ sau tốt nghiệp'],risk:['Thiên về ngôn ngữ học hơn giáo dục ứng dụng'],
+  src:[['NUS ASEAN Research Scholarship','https://nusgs.nus.edu.sg/scholarships/nus-asean-research-scholarship'],['NUS ELL faculty','https://fass.nus.edu.sg/elts/about/faculty']]},
+ {id:'rikkyo',s:'Rikkyo University',p:'Doctoral – Graduate School of Intercultural Communication',c:'Nhật Bản',city:'Tokyo',tr:['ic'],eng:0,cur:'JPY',sch:['mext'],stip:145000,tui:null,tuiN:'Trường tư; xem hướng dẫn tuyển sinh (MEXT chi trả nếu đậu)',
+  sc:{ic:5,edu:3,av:1,fi:3,re:3,co:3,la:3},
+  sum:'Cả một trường sau đại học mang tên Giao tiếp liên văn hóa, có bậc tiến sĩ; bốn mảng: ngôn ngữ, biên phiên dịch, liên văn hóa, toàn cầu.',
+  prof:[{n:'Xem danh sách giảng viên GSICC',t:'',a:'Liên văn hóa, ngôn ngữ, biên phiên dịch; có chương trình TESOL-J',fit:'Chọn người hướng dẫn theo đề tài liên văn hóa.',w:[],u:'https://icc.rikkyo.ac.jp/english/grad/'}],
+  adm:['TOEFL iBT ≥90 hoặc IELTS ≥6.5 mỗi kỹ năng (theo hướng dẫn 2026; kiểm tra lại cho bậc tiến sĩ)','Đề cương theo mẫu của trường','Kiểm tra điều kiện dự tuyển với văn phòng khoa trước hạn'],hi:['Tên chương trình trùng khớp với bằng thạc sĩ'],risk:['Học phần và đời sống cần tiếng Nhật một phần'],
+  src:[['Rikkyo GSICC','https://icc.rikkyo.ac.jp/english/grad/'],['Hướng dẫn tuyển sinh 2026','https://guidelines.rikkyo.ac.jp/daigakuin2026/suer_ico/_asset/pdf/ico-application_suer_en.pdf']]},
+ {id:'waseda',s:'Waseda University',p:'Doctoral – Graduate School of International Culture and Communication Studies (GSICCS)',c:'Nhật Bản',city:'Tokyo',tr:['ic','al'],eng:0,cur:'JPY',sch:['mext'],stip:145000,tui:null,tuiN:'Trường tư; MEXT chi trả nếu đậu',
+  sc:{ic:4,edu:3,av:1,fi:3,re:4,co:3,la:3},
+  sum:'Tiến sĩ "Văn hóa và Giao tiếp quốc tế", chia ba hướng: ngôn ngữ, văn hóa, xã hội. Có diện xét tuyển AO cho người nộp từ nước ngoài.',
+  prof:[
+   {n:'Sylvain Detey',t:'Hướng: Second Language Education',a:'Giáo dục ngôn ngữ thứ hai',fit:'Liên quan giáo dục ngôn ngữ.',w:[],u:'https://www.waseda.jp/fire/gsiccs/assets/uploads/2025/06/1.0_Application_Guide_2026_April_Doctoral.pdf'},
+   {n:'Masakazu Iino',t:'Hướng: Language and Society',a:'Ngôn ngữ và xã hội',fit:'Hướng xã hội ngôn ngữ, liên văn hóa.',w:[],u:'https://www.waseda.jp/fire/gsiccs/assets/uploads/2025/06/1.0_Application_Guide_2026_April_Doctoral.pdf'},
+   {n:'Mariko Kondo',t:'Hướng: Speech Communication and Language Acquisition',a:'Giao tiếp lời nói, thụ đắc ngôn ngữ',fit:'Hợp đề tài phát âm và mức dễ hiểu.',w:[],u:'https://www.waseda.jp/fire/gsiccs/assets/uploads/2025/06/1.0_Application_Guide_2026_April_Doctoral.pdf'}],
+  adm:['Diện AO, có hồ sơ nộp từ nước ngoài; đã có hướng dẫn cho nhập học 4/2027 và 9/2027','Liên hệ giáo sư trước'],hi:['Thương hiệu lớn ở Tokyo'],risk:['GS Glenn Stockwell (TESL) đã chuyển sang EdUHK'],
+  src:[['GSICCS – tuyển sinh tiến sĩ','https://www.waseda.jp/fire/gsiccs/applicants/doctoral'],['Hướng dẫn tiến sĩ 9/2027','https://www.waseda.jp/fire/gsiccs/assets/uploads/2026/11/1.0_Application_Guide_2027_September_Doctor.pdf']]},
+ {id:'icu',s:'International Christian University (ICU)',p:'Doctoral – Graduate School of Arts and Sciences (Education / Language Education)',c:'Nhật Bản',city:'Tokyo',tr:['edu','al'],eng:1,cur:'JPY',sch:['mext','icut'],stip:145000,tui:null,tuiN:'Trường tư; học bổng Torch Relay giảm tới 1/3',
+  sc:{ic:3,edu:4,av:3,fi:3,re:3,co:3,la:4},
+  sum:'Trường khai phóng song ngữ, dạy và hướng dẫn chủ yếu bằng tiếng Anh. Đã có tiền lệ một luận án tiến sĩ về rủi ro trong tiếng Anh hàng không (2020).',
+  prof:[{n:'Xem danh sách giảng viên Education & Psychology',t:'',a:'Giáo dục, giáo dục ngôn ngữ',fit:'Hỏi về người từng hướng dẫn luận án tiếng Anh hàng không.',w:['Luận án PhD của Simon Cookson tại ICU (2020) về tiếng Anh, ngôn ngữ quốc tế của hàng không'],u:'https://www.icu.ac.jp/en/academics/gs/about/'}],
+  adm:['Đủ 18 năm học cho bậc tiến sĩ','Có mẫu riêng cho ứng viên MEXT diện trường giới thiệu'],hi:['Môi trường tiếng Anh'],risk:['Quy mô nhỏ'],
+  src:[['ICU Graduate School','https://www.icu.ac.jp/en/academics/gs/about/'],['Luận án Cookson (2020)','https://core.ac.uk/download/401549389.pdf']]},
+ {id:'hiro',s:'Hiroshima University',p:'Doctoral – International Education Development Program (IEDP)',c:'Nhật Bản',city:'Hiroshima',tr:['edu'],eng:1,cur:'JPY',sch:['mext'],stip:145000,tui:535800,tuiN:'Đại học quốc gia ≈¥535,800/năm nếu tự túc; MEXT chi trả',
+  sc:{ic:2,edu:5,av:1,fi:3,re:3,co:4,la:5},
+  sum:'Chương trình tiếng Anh lâu năm cho học viên châu Á (kế thừa IDEC), có mảng giáo dục ngôn ngữ; chi phí sống thấp.',
+  prof:[{n:'Xem danh sách giảng viên IEDP',t:'',a:'Giáo dục ngôn ngữ, đánh giá chương trình, phát triển nguồn nhân lực giáo dục',fit:'Hợp đề tài phát triển giảng viên, chính sách.',w:[],u:'https://iedp.hiroshima-u.ac.jp/en'}],
+  adm:['Có diện tuyển chọn riêng cho sinh viên quốc tế (hướng dẫn 7/2026 cho kỳ 2027)'],hi:['Hợp đi cùng gia đình'],risk:['Ít liên văn hóa thuần'],
+  src:[['IEDP Hiroshima','https://iedp.hiroshima-u.ac.jp/en']]},
+ {id:'kau',s:'Korea Aerospace University (KAU)',p:'Doctoral – General Graduate School, ngành English',c:'Hàn Quốc',city:'Seoul',tr:['al'],eng:0,cur:'KRW',sch:['gks'],stip:1380000,tui:0,tuiN:'GKS chi trả',
+  sc:{ic:2,edu:1,av:4,fi:3,re:2,co:3,la:2},
+  sum:'Đại học duy nhất của Hàn Quốc chuyên về hàng không – vũ trụ, có tiến sĩ ngành English. Môi trường hàng không thật, nhưng chưa rõ nhóm nghiên cứu.',
+  prof:[{n:'Cần liên hệ khoa English',t:'',a:'Chưa xác định',fit:'Hỏi có ai làm tiếng Anh hàng không hoặc liên văn hóa không.',w:[],u:'https://timeshighereducation.com/world-university-rankings/korea-aerospace-university'}],
+  adm:['GKS: 1 năm tiếng Hàn + 3 năm tiến sĩ'],hi:['Đang đào tạo thạc sĩ Chính sách hàng không bằng tiếng Anh cho ICAO'],risk:['Học phần có thể bằng tiếng Hàn','Nghiên cứu ngôn ngữ chưa mạnh'],
+  src:[['KAU – THE','https://timeshighereducation.com/world-university-rankings/korea-aerospace-university']]},
+ {id:'snu',s:'Seoul National University (SNU)',p:'Doctoral – College of Education',c:'Hàn Quốc',city:'Seoul',tr:['edu'],eng:0,cur:'KRW',sch:['gks','snu'],stip:1380000,tui:0,tuiN:'GKS chi trả, hoặc GSFS miễn học phí',
+  sc:{ic:2,edu:5,av:1,fi:3,re:4,co:3,la:3},
+  sum:'Trường đầu bảng Hàn Quốc; thạc sĩ Giáo dục có dạy bằng tiếng Anh, bậc tiến sĩ cần xác minh ngôn ngữ.',
+  prof:[{n:'Xem danh sách giảng viên College of Education',t:'',a:'Giáo dục học',fit:'',w:[],u:'https://www.mastersportal.com/studies/225767/education.html'}],
+  adm:['Theo Hướng dẫn tuyển sinh quốc tế của SNU'],hi:['Học bổng GSFS miễn học phí'],risk:['Có thể cần tiếng Hàn'],
+  src:[['SNU Education','https://www.mastersportal.com/studies/225767/education.html']]},
+ {id:'ntnu',s:'National Taiwan Normal University (NTNU)',p:'PhD – Department of English (TESOL track)',c:'Đài Loan',city:'Taipei',tr:['al','edu'],eng:1,cur:'TWD',sch:['tw'],stip:20000,tui:0,tuiN:'Học bổng trả tới NT$40,000/kỳ, thường đủ',
+  sc:{ic:2,edu:4,av:1,fi:2,re:3,co:4,la:4},
+  sum:'Khoa tiếng Anh hàng đầu Đài Loan, xuất bản tạp chí English Teaching & Learning; gần Việt Nam, chi phí thấp.',
+  prof:[{n:'Xem giảng viên TESOL track',t:'',a:'Dạy nghe – nói – đọc – viết, văn hóa, CALL',fit:'',w:[],u:'https://www.eng.ntnu.edu.tw/index.php/en/tesol-track-2/'}],
+  adm:['Nộp trực tiếp cho trường; học bổng nộp riêng'],hi:['Chi phí thấp'],risk:['Học bổng khó đủ cho gia đình'],
+  src:[['NTNU TESOL','https://www.eng.ntnu.edu.tw/index.php/en/tesol-track-2/']]},
+ {id:'sisu',s:'Shanghai International Studies University (SISU)',p:'PhD – hướng Intercultural Communication (SISU Intercultural Institute)',c:'Trung Quốc',city:'Shanghai',tr:['ic'],eng:0,cur:'CNY',sch:['csc'],stip:3500,tui:0,tuiN:'CSC chi trả',
+  sc:{ic:5,edu:2,av:1,fi:2,re:3,co:4,la:3},
+  sum:'Trung tâm liên văn hóa lâu đời nhất Trung Quốc; nhận 2–3 nghiên cứu sinh hướng liên văn hóa mỗi năm, qua School of English Language and Literature Studies hoặc School of International Education and Exchange (dành cho sinh viên nước ngoài).',
+  prof:[{n:'Prof. Steve J. Kulich',t:'Giám đốc SISU Intercultural Institute (theo tài liệu cũ; cần xác minh)',a:'Giao tiếp liên văn hóa, giá trị văn hóa, thích nghi liên văn hóa',fit:'Khớp với nền tảng liên văn hóa.',w:['Chủ biên loạt sách Intercultural Research (bản sắc, giá trị, thích nghi liên văn hóa)'],u:'https://sii.shisu.edu.cn/_upload/article/e2/d7/041fb97c420e82a80d4cae529e16/0c4442ae-abd1-4c83-8080-c40c3095c240.pdf'}],
+  adm:['CSC: tiến sĩ không quá 40 tuổi'],hi:['Chi phí thấp'],risk:['Số suất ít','Thủ tục có thể cần tiếng Trung'],
+  src:[['SISU Intercultural Institute','https://sii.shisu.edu.cn/_upload/article/e2/d7/041fb97c420e82a80d4cae529e16/0c4442ae-abd1-4c83-8080-c40c3095c240.pdf']]},
+ {id:'ecnu',s:'East China Normal University (ECNU)',p:'PhD – Giáo dục (có chương trình dạy bằng tiếng Anh)',c:'Trung Quốc',city:'Shanghai',tr:['edu'],eng:0,cur:'CNY',sch:['csc'],stip:3500,tui:0,tuiN:'CSC chi trả',
+  sc:{ic:2,edu:5,av:1,fi:2,re:4,co:4,la:3},
+  sum:'Đại học sư phạm hàng đầu Trung Quốc, giáo dục học được xếp loại A.',
+  prof:[{n:'Xem danh sách chương trình tiếng Anh',t:'',a:'Giáo dục',fit:'',w:[],u:'https://lxs.ecnu.edu.cn/en/admission/'}],
+  adm:['Chương trình tiếng Anh: chứng chỉ tiếng Anh hoặc bằng học bằng tiếng Anh','Phải đạt HSK 3 (≥180) trước khi tốt nghiệp','CSC: tiến sĩ không quá 40 tuổi'],hi:['Thượng Hải, nhiều sinh viên quốc tế'],risk:['Yêu cầu tiếng Trung tối thiểu'],
+  src:[['ECNU tuyển sinh quốc tế','https://lxs.ecnu.edu.cn/en/admission/']]},
+ {id:'bfsu',s:'Beijing Foreign Studies University (BFSU)',p:'PhD – Ngôn ngữ học ứng dụng / Giáo dục ngoại ngữ',c:'Trung Quốc',city:'Beijing',tr:['al','edu'],eng:0,cur:'CNY',sch:['csc'],stip:3500,tui:0,tuiN:'CSC chi trả',
+  sc:{ic:3,edu:4,av:1,fi:2,re:4,co:4,la:2},
+  sum:'Trung tâm Nghiên cứu Giáo dục Ngoại ngữ Quốc gia (NRCFLE), trọng điểm của Bộ Giáo dục Trung Quốc.',
+  prof:[
+   {n:'Prof. Wang Xiaoying; Prof. Yang Lifang',t:'School of English and International Studies',a:'Ngôn ngữ học ứng dụng, kiểm tra ngôn ngữ',fit:'Hướng đánh giá.',w:[],u:'https://seisen.bfsu.edu.cn/ResearchCentres/Child_Language_Research_Centre.htm'},
+   {n:'Prof. Jiajin Xu',t:'NRCFLE',a:'Ngôn ngữ học ngữ liệu, phương pháp dùng mô hình ngôn ngữ lớn trong dạy ngoại ngữ',fit:'Hướng AI.',w:[],u:'https://corpus.bfsu.edu.cn/info/1067/1988.htm'}],
+  adm:['CSC: tiến sĩ không quá 40 tuổi'],hi:['Tạp chí Foreign Language Teaching and Research'],risk:['Nhiều học phần bằng tiếng Trung'],
+  src:[['BFSU NRCFLE','https://osao.bfsu.edu.cn/info/2832/5662.htm']]}
+];
+
+const DIRS=[
+ {n:'Giao tiếp liên văn hóa trong ngành hàng không',w:'Nối trực tiếp bằng thạc sĩ với nơi đang dạy. Ít người Việt làm, dễ có đóng góp mới.',t:['Năng lực giao tiếp liên văn hóa của tiếp viên Việt Nam khi xử lý tình huống khó với hành khách quốc tế','Tổ bay đa quốc tịch: giao tiếp, thứ bậc và văn hóa an toàn','Định kiến và thái độ với giọng tiếng Anh Việt trong môi trường hàng không'],ids:['polyu','eduhk','hkueng','cityu']},
+ {n:'Tiếng Anh làm ngôn ngữ chung (ELF) và mức dễ hiểu',w:'Hướng kinh điển của tiếng Anh hàng không: không phải "chuẩn bản ngữ" mà là hiểu được nhau.',t:['Phát âm và mức dễ hiểu giữa kiểm soát viên Việt Nam và phi công nước ngoài','Chiến lược thương lượng nghĩa khi giao tiếp vô tuyến gặp sự cố'],ids:['polyu','waseda','nus']},
+ {n:'Đánh giá năng lực liên văn hóa và tiếng Anh nghề nghiệp',w:'Việt Nam cần chuẩn đo cho mọi giai đoạn của Đề án 2371 và cho ngành hàng không.',t:['Thiết kế và thẩm định công cụ đo năng lực liên văn hóa cho sinh viên Học viện Hàng không','Đối chiếu bài thi tiếng Anh nghề nghiệp với nhu cầu thật của doanh nghiệp hàng không'],ids:['eduhk','nie','polyu','bfsu']},
+ {n:'EMI và quốc tế hóa giáo dục đại học',w:'Các trường chuyên ngành ở Việt Nam đang mở chương trình dạy bằng tiếng Anh; cần người nghiên cứu cả ngôn ngữ lẫn giáo dục.',t:['Giảng dạy chuyên ngành hàng không bằng tiếng Anh: thách thức của giảng viên và sinh viên','Trải nghiệm liên văn hóa của sinh viên trong chương trình quốc tế'],ids:['hkue','polyu','cityu','eduhk']},
+ {n:'Giáo dục liên văn hóa và thiết kế chương trình',w:'Hợp nếu muốn chuyển hẳn sang ngành Giáo dục mà vẫn giữ thế mạnh liên văn hóa.',t:['Tích hợp năng lực liên văn hóa vào chương trình đào tạo dịch vụ hàng không','Học qua trải nghiệm và mô phỏng để rèn kỹ năng giao tiếp khách hàng'],ids:['hkue','eduhk','hiro','icu','ecnu']},
+ {n:'Phát triển giảng viên tiếng Anh',w:'Đề án 2371 cần bồi dưỡng đội ngũ quy mô lớn tới 2045.',t:['Năng lực liên văn hóa của giảng viên tiếng Anh ở trường đại học chuyên ngành','Mô hình bồi dưỡng giảng viên ESP'],ids:['hkue','nie','ntnu','snu','eduhk']},
+ {n:'AI trong giao tiếp liên văn hóa và học ngoại ngữ',w:'Đi xa nếu gắn với bối cảnh cụ thể, tránh nghiên cứu công cụ chung chung dễ lỗi thời.',t:['Chatbot mô phỏng hành khách đa văn hóa để luyện kỹ năng phục vụ','Phản hồi của AI với bài nói tiếng Anh nghề nghiệp'],ids:['eduhk','hkue','bfsu']}
+];
+
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let st=Object.assign({w:{...PRE.ic},t:'all',hh:1,c:[],eng:false,city:null,cmp:[],r:{...RATES0}},store.get('phd2')||{});
+st.r=Object.assign({...RATES0},st.r);
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const vnd=(x,cur)=>x*st.r[cur];
+const fv=n=>{if(n==null||isNaN(n))return '—';const a=Math.abs(n);return a>=1e9?(n/1e9).toLocaleString('vi-VN',{maximumFractionDigits:2})+' tỷ':(n/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' triệu'};
+const fl=(x,cur)=>SYM[cur]+Number(x).toLocaleString('en-US');
+const score=p=>{let a=0,t=0;for(const[k]of W){a+=st.w[k]*p.sc[k];t+=st.w[k]*5}return t?Math.round(a/t*100):0};
+const liveAvg=p=>{const l=LIVE[p.city];return (l[0]+l[1])/2*st.hh};
+const net=p=>vnd(p.stip,p.cur)-vnd(liveAvg(p),p.cur);
+const COUNTRIES=[...new Set(P.map(p=>p.c))];
+function save(){store.set('phd2',st)}
+
+function ctrl(){
+ $('#track').innerHTML=TRACKS.map(([k,l])=>`<button data-t="${k}" aria-pressed="${st.t===k}">${l}</button>`).join('');
+ $('#hh').innerHTML=HH.map(([k,l])=>`<button data-h="${k}" aria-pressed="${st.hh===k}">${l}</button>`).join('');
+ $('#weights').innerHTML=W.map(([k,l])=>`<div class="w"><label for="w-${k}">${l}</label><input type="range" id="w-${k}" min="0" max="5" step="1" value="${st.w[k]}" data-k="${k}"><output id="o-${k}">${st.w[k]}</output></div>`).join('');
+ $('#fc').innerHTML=COUNTRIES.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${st.c.includes(c)}">${c}</button>`).join('');
+ $('#engOnly').checked=st.eng;
+ $('#rates').innerHTML=Object.keys(RATES0).map(k=>`<label>${k} (${SYM[k].trim()})<input type="number" inputmode="decimal" step="any" min="0" data-r="${k}" value="${st.r[k]}"></label>`).join('');
+}
+function filtered(){return P.filter(p=>(st.t==='all'||p.tr.includes(st.t))&&(!st.c.length||st.c.includes(p.c))&&(!st.eng||p.eng)&&(!st.city||p.city===st.city)).map(p=>({...p,s2:score(p)})).sort((a,b)=>b.s2-a.s2)}
+const TRN={ic:'Liên văn hóa',al:'Ngôn ngữ học ứng dụng',edu:'Giáo dục'};
+function render(){
+ save();
+ const L=filtered();
+ $('#cityNote').innerHTML=st.city?`Đang lọc thành phố: <b>${esc(CITY[st.city][2])}</b> <button class="chip" id="clrCity">Bỏ lọc</button>`:'';
+ $('#rankTitle').textContent=L.length?`${L.length} chương trình phù hợp nhất với lựa chọn hiện tại`:'Không có chương trình khớp bộ lọc';
+ $('#list').innerHTML=L.length?L.map((p,i)=>{const n=net(p);return `<article class="row" data-open="${p.id}" tabindex="0" aria-label="Xem chi tiết ${esc(p.s)}">
+  <div class="rk">${i+1}</div>
+  <div><h3>${esc(p.s)}</h3><div class="sub">${esc(p.p)} · ${esc(CITY[p.city][2])}</div>
+   <div class="tags">${p.tr.map(t=>`<span class="tag">${TRN[t]}</span>`).join('')}${p.sc.av>=3?'<span class="tag av">Có liên hệ hàng không</span>':''}${p.eng?'':'<span class="tag warn">Cần thêm tiếng bản địa</span>'}</div></div>
+  <div class="mid"><div class="sc">${p.s2}<small>/100</small></div><div class="mtr"><i style="width:${p.s2}%"></i></div></div>
+  <div class="money"><b>${fv(vnd(p.stip,p.cur))}/tháng</b><span class="${n>=0?'pos':'neg'}">${n>=0?'Dư':'Thiếu'} ${fv(Math.abs(n))}/tháng</span></div>
+  <label class="ck" title="So sánh"><input type="checkbox" data-cmp="${p.id}" ${st.cmp.includes(p.id)?'checked':''} aria-label="So sánh ${esc(p.s)}"></label>
+ </article>`}).join(''):`<div class="empty">Thử chọn "Tất cả" hoặc bỏ bớt bộ lọc.</div>`;
+ const C=st.cmp.map(id=>P.find(p=>p.id===id)).filter(Boolean);
+ $('#tray').classList.toggle('on',C.length>0);
+ $('#trayTxt').textContent=`${C.length}/3: ${C.map(p=>p.s.replace(/\s*\(.*\)/,'')).join(', ')}`;
+ draw();
+}
+
+/* drawer */
+let cur=null,tab='ov',lastFocus=null;
+const TABS=[['ov','Tổng quan'],['pr','Giáo sư'],['ad','Tuyển sinh'],['fi','Học bổng & chi phí'],['to','Đề tài gợi ý']];
+function li(a){return a&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="small">Chưa có thông tin cụ thể.</p>'}
+function body(p){
+ const lv=LIVE[p.city],hh=st.hh;
+ if(tab==='ov')return `<p>${esc(p.sum)}</p><dl class="kv"><dt>Điểm phù hợp</dt><dd>${score(p)}/100</dd><dt>Hướng học</dt><dd>${p.tr.map(t=>TRN[t]).join(', ')}</dd><dt>Học bổng chính</dt><dd>${p.sch.map(k=>esc(SCH[k].n)).join('; ')}</dd><dt>Ngôn ngữ</dt><dd>${p.eng?'Học được hoàn toàn bằng tiếng Anh':'Cần thêm tiếng bản địa cho học phần hoặc đời sống'}</dd></dl><h4>Điểm nổi bật</h4>${li(p.hi)}<h4>Cần lưu ý</h4>${li(p.risk)}<h4>Nguồn</h4><ul>${p.src.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>`;
+ if(tab==='pr')return p.prof.map((f,i)=>`<details class="prof" ${i===0?'open':''}><summary><b>${esc(f.n)}</b><span>${esc(f.t||'')}${f.t?' · ':''}${esc(f.a)}</span></summary><div class="pi">${f.fit?`<div class="fit">${esc(f.fit)}</div>`:''}${f.w&&f.w.length?`<h4>Công trình / hoạt động tiêu biểu</h4>${li(f.w)}`:''}${f.note?`<p class="small">${esc(f.note)}</p>`:''}<p><a href="${esc(f.u)}" target="_blank" rel="noopener">Trang hồ sơ</a></p></div></details>`).join('')+`<div class="callout">Gợi ý: email giáo sư kèm CV và đề cương 2–3 trang, nói rõ vì sao chọn họ (dẫn 1–2 bài của họ) và đề tài gắn với bối cảnh Học viện Hàng không.</div>`;
+ if(tab==='ad')return `<h4>Điều kiện và hồ sơ</h4>${li(p.adm)}<h4>Theo học bổng</h4>${p.sch.map(k=>{const s=SCH[k];return `<p><b>${esc(s.n)}</b><br><span class="small">Tuổi: ${esc(s.age)} · Thời gian: ${esc(s.when)}</span><br>${esc(s.how)}</p>`}).join('')}`;
+ if(tab==='fi'){const st1=vnd(p.stip,p.cur),lo=vnd(lv[0]*hh,p.cur),hi=vnd(lv[1]*hh,p.cur),n=net(p);
+  return `<dl class="kv"><dt>Học bổng/tháng</dt><dd>${fl(p.stip,p.cur)} ≈ <b>${fv(st1)}</b></dd><dt>Chi phí sống/tháng${hh>1?' ('+HH.find(h=>h[0]===hh)[1]+')':''}</dt><dd>${fl(Math.round(lv[0]*hh),p.cur)}–${fl(Math.round(lv[1]*hh),p.cur)} ≈ ${fv(lo)}–${fv(hi)} <span class="small">(ước tính)</span></dd><dt>Dư/thiếu mỗi tháng</dt><dd class="${n>=0?'pos':'neg'}">${n>=0?'Dư':'Thiếu'} ${fv(Math.abs(n))}</dd><dt>Học phí/năm</dt><dd>${p.tui?fl(p.tui,p.cur)+' ≈ '+fv(vnd(p.tui,p.cur)):'—'}<br><span class="small">${esc(p.tuiN)}</span></dd><dt>Cả khóa (ước tính, 4 năm)</dt><dd>Học bổng ≈ ${fv(st1*48)}; sinh hoạt ≈ ${fv((lo+hi)/2*48)}</dd></dl>
+  <h4>Học bổng áp dụng</h4>${p.sch.map(k=>{const s=SCH[k];return `<details class="prof"><summary><b>${esc(s.n)}</b><span>${esc(s.amt)}</span></summary><div class="pi">${s.m?`<p>Quy đổi: ≈ <b>${fv(vnd(s.m,s.cur))}/tháng</b></p>`:''}<dl class="kv"><dt>Đối tượng</dt><dd>${esc(s.who)}</dd><dt>Tuổi</dt><dd>${esc(s.age)}</dd><dt>Thời gian</dt><dd>${esc(s.when)}</dd></dl><p><a href="${esc(s.url)}" target="_blank" rel="noopener">Nguồn</a></p></div></details>`}).join('')}<p class="small">Tỷ giá sửa ở nút "Tỷ giá" trên thanh lọc.</p>`}
+ if(tab==='to'){const D=DIRS.filter(d=>d.ids.includes(p.id));return D.length?D.map(d=>`<h4>${esc(d.n)}</h4>${li(d.t)}`).join(''):'<p class="small">Xem mục "Hướng nghiên cứu" cuối trang.</p>'}
+ return '';
+}
+function openD(id,t){const p=P.find(x=>x.id===id);if(!p)return;cur=p;tab=t||'ov';lastFocus=document.activeElement;
+ $('#dTitle').textContent=p.s;$('#dSub').textContent=`${p.p} · ${CITY[p.city][2]}, ${p.c}`;paintD();
+ $('#drawer').classList.add('on');$('#scrim').classList.add('on');$('#drawer').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+ try{if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}catch(e){}setTimeout(()=>$('#dClose').focus(),50)}
+function paintD(){$('#dTabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('');
+ $('#dBody').innerHTML=cur.cmpMode?cmpHTML():body(cur);$('#dBody').scrollTop=0}
+function closeD(){$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true');document.body.style.overflow='';cur=null;
+ try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function cmpHTML(){const C=st.cmp.map(id=>P.find(p=>p.id===id)).filter(Boolean);
+ const R=[['Điểm',p=>score(p)+'/100'],['Thành phố',p=>esc(CITY[p.city][2])],['Hướng',p=>p.tr.map(t=>TRN[t]).join(', ')],['Học bổng/tháng',p=>fv(vnd(p.stip,p.cur))],['Sống/tháng',p=>fv(vnd(liveAvg(p),p.cur))],['Dư/thiếu',p=>{const n=net(p);return `<span class="${n>=0?'pos':'neg'}">${n>=0?'Dư':'Thiếu'} ${fv(Math.abs(n))}</span>`}],['Học phí',p=>esc(p.tuiN)],['Giáo sư chính',p=>esc(p.prof[0].n)],['Lưu ý',p=>p.risk.map(esc).join('<br>')]];
+ return `<div class="scroll"><table class="stack"><thead><tr><th></th>${C.map(p=>`<th>${esc(p.s.replace(/\s*\(.*\)/,''))}</th>`).join('')}</tr></thead><tbody>${R.map(([l,f])=>`<tr><th style="color:var(--mute);font-weight:600">${l}</th>${C.map(p=>`<td>${f(p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function openCmp(){lastFocus=document.activeElement;cur={cmpMode:1};$('#dTitle').textContent='So sánh song song';$('#dSub').textContent=HH.find(h=>h[0]===st.hh)[1];$('#dTabs').innerHTML='';$('#dBody').innerHTML=cmpHTML();
+ $('#drawer').classList.add('on');$('#scrim').classList.add('on');$('#drawer').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';setTimeout(()=>$('#dClose').focus(),50)}
+
+/* accordions */
+const pname=id=>{const p=P.find(x=>x.id===id);return p.s.replace(/\s*\(.*\)/,'')+(id==='hkueng'?' (English)':id==='hkue'?' (Education)':'')};
+$('#dirs').innerHTML=DIRS.map(d=>`<details><summary><div><h3>${esc(d.n)}</h3><p>${esc(d.w)}</p></div></summary><div class="inner"><b>Đề tài gợi ý</b>${li(d.t)}<b>Nơi phù hợp</b><div class="go">${d.ids.map(id=>`<button class="chip" data-open="${id}" data-tab="pr">${esc(pname(id))}</button>`).join('')}</div></div></details>`).join('');
+function schHTML(){$('#sch').innerHTML=Object.values(SCH).map(s=>`<details><summary><div><h3>${esc(s.n)}</h3><p>${s.m?'≈ '+fv(vnd(s.m,s.cur))+'/tháng · ':''}${esc(s.when)}</p></div></summary><div class="inner"><dl class="kv"><dt>Giá trị</dt><dd>${esc(s.amt)}</dd><dt>Đối tượng</dt><dd>${esc(s.who)}</dd><dt>Tuổi</dt><dd>${esc(s.age)}</dd><dt>Cách nộp</dt><dd>${esc(s.how)}</dd></dl><p><a href="${esc(s.url)}" target="_blank" rel="noopener">Nguồn</a></p></div></details>`).join('')}
+const SRC=[['QĐ 2371/QĐ-TTg','https://thuvienphapluat.vn/van-ban/Giao-duc/Decision-2371-QD-TTg-2025-Making-english-the-second-language-in-schools-during-2025-2035-project-682518.aspx'],['MEXT 2027 – điều kiện tuổi','https://www.in.emb-japan.go.jp/Education/Research_Student.html'],['Tỷ giá Vietcombank tham khảo','https://www.tygiausd.org/nganhang/Vietcombank'],...Object.values(SCH).map(s=>[s.n,s.url]),...P.flatMap(p=>p.src)];
+$('#src').innerHTML=[...new Map(SRC.map(s=>[s[1],s])).values()].map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('');
+
+/* map */
+const svg=$('#map');
+function draw(){const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;
+ const lo=[97,144],la=[-1,44],pad=22,x=l=>pad+(l-lo[0])/(lo[1]-lo[0])*(Wd-2*pad),y=a=>pad+(la[1]-a)/(la[1]-la[0])*(H-2*pad);
+ const o=[x(106.7),y(10.8)],sm=Wd<520,L=filtered(),best={};for(const p of P){best[p.city]=Math.max(best[p.city]||0,score(p))}
+ let g='';for(let i=lo[0];i<=lo[1];i+=4)for(let j=la[0]+1;j<=la[1];j+=4)g+=`<circle cx="${x(i)}" cy="${y(j)}" r="1.2" fill="rgba(255,255,255,.22)"/>`;
+ let a='',pt='';
+ for(const[c,[lng,lat,vn]]of Object.entries(CITY)){const t=[x(lng),y(lat)],on=L.some(p=>p.city===c),s=best[c]||0,op=Math.max(.2,(s-30)/55);
+  const mx=(o[0]+t[0])/2-(t[1]-o[1])*.18,my=(o[1]+t[1])/2+(t[0]-o[0])*.18;
+  a+=`<path d="M${o[0]},${o[1]} Q${mx},${my} ${t[0]},${t[1]}" fill="none" stroke="${on?'#ff5a1f':'rgba(255,255,255,.35)'}" stroke-opacity="${on?op:.5}" stroke-width="${on?1.5+s/25:1}" stroke-dasharray="${on?'':'4 5'}"/>`;
+  const left=c==='Beijing'||c==='Hiroshima',dy=c==='Shanghai'?16:-10;
+  pt+=`<g data-city="${c}" style="cursor:pointer" tabindex="0" role="button" aria-label="Lọc ${vn}"><circle cx="${t[0]}" cy="${t[1]}" r="${st.city===c?9:6}" fill="${on?'#fff':'rgba(255,255,255,.5)'}" stroke="#ff5a1f" stroke-width="${st.city===c?3:0}"/><circle cx="${t[0]}" cy="${t[1]}" r="18" fill="transparent"/><text x="${t[0]+(left?-9:9)}" y="${t[1]+dy}" fill="#fff" font-size="${sm?12:14}" font-family="Be Vietnam Pro" text-anchor="${left?'end':'start'}">${esc(vn)}</text></g>`}
+ svg.innerHTML=g+a+`<circle cx="${o[0]}" cy="${o[1]}" r="8" fill="#ff5a1f"/><text x="${o[0]+12}" y="${o[1]+5}" fill="#fff" font-size="${sm?12:14}" font-weight="600" font-family="Be Vietnam Pro">TP.HCM</text>`+pt}
+const ro=new ResizeObserver(draw);ro.observe($('#mapfig'));
+
+/* events */
+function tog(btn,panel){const o=!$(panel).classList.contains('open');$(panel).classList.toggle('open',o);$(btn).setAttribute('aria-expanded',o)}
+$('#tPrio').onclick=()=>tog('#tPrio','#pPrio');$('#tRate').onclick=()=>tog('#tRate','#pRate');
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){st.w[k]=+e.target.value;$('#o-'+k).textContent=e.target.value;render()}
+ const r=e.target.dataset.r;if(r){const v=parseFloat(e.target.value);if(v>0){st.r[r]=v;render();schHTML();if(cur)paintD()}}});
+document.addEventListener('change',e=>{if(e.target.id==='engOnly'){st.eng=e.target.checked;render()}const id=e.target.dataset.cmp;if(id){if(e.target.checked)st.cmp=[...st.cmp.filter(x=>x!==id),id].slice(-3);else st.cmp=st.cmp.filter(x=>x!==id);render()}});
+document.addEventListener('click',e=>{
+ if(e.target.closest('.ck'))return;
+ const t=e.target.closest('[data-t],[data-h],[data-c],[data-p],[data-city],[data-open],[data-tab],#clrCity,#rReset');if(!t)return;
+ if(t.id==='clrCity'){st.city=null;render();return}
+ if(t.id==='rReset'){st.r={...RATES0};ctrl();render();schHTML();return}
+ if(t.dataset.open){openD(t.dataset.open,t.dataset.tab);return}
+ if(t.dataset.tab&&cur&&!cur.cmpMode){tab=t.dataset.tab;paintD();return}
+ if(t.dataset.t){st.t=t.dataset.t;ctrl();render();return}
+ if(t.dataset.h){st.hh=+t.dataset.h;ctrl();render();return}
+ if(t.dataset.c){const c=t.dataset.c;st.c=st.c.includes(c)?st.c.filter(x=>x!==c):[...st.c,c];t.setAttribute('aria-pressed',st.c.includes(c));render();return}
+ if(t.dataset.p){st.w={...PRE[t.dataset.p]};ctrl();render();return}
+ if(t.dataset.city){st.city=st.city===t.dataset.city?null:t.dataset.city;render();$('#rank').scrollIntoView({behavior:'smooth'})}
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('#drawer').classList.contains('on')){closeD();return}
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches('.row,[data-city]')){e.preventDefault();e.target.click()}
+ if($('#drawer').classList.contains('on')&&e.key==='Tab'){const f=[...$('#drawer').querySelectorAll('button,a,summary,input')].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],b=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}}
+});
+$('#dClose').onclick=closeD;$('#scrim').onclick=closeD;
+$('#trayGo').onclick=openCmp;$('#trayClr').onclick=()=>{st.cmp=[];render()};
+function fromHash(){const h=location.hash.slice(1);if(h&&P.some(p=>p.id===h))openD(h)}
+window.addEventListener('hashchange',fromHash);
+ctrl();render();schHTML();fromHash();
+}
+</script>
+</body>
+</html>
