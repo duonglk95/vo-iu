@@ -57,7 +57,8 @@ a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
 </header>
 
 <style>
-.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);transition:transform .25s ease}
+.bar.hide{transform:translateY(-100%)}
 .bar .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px max(5vw,16px)}
 .seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
 .seg button{min-height:40px;padding:6px 14px;border:0;border-radius:9px;background:transparent;cursor:pointer;font-size:14px}
@@ -495,6 +496,11 @@ const ro=new ResizeObserver(draw);ro.observe($('#mapfig'));
 function closeP(){for(const[b,pn]of[['#tPrio','#pPrio'],['#tRate','#pRate']]){$(pn).classList.remove('open');$(b).setAttribute('aria-expanded','false')}}
 function tog(btn,panel){const o=!$(panel).classList.contains('open');closeP();$(panel).classList.toggle('open',o);$(btn).setAttribute('aria-expanded',o)}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.bar'))closeP()});
+{let lastY=scrollY,tick=false;const bar=$('.bar');
+ addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{const y=scrollY,d=y-lastY;
+  if(Math.abs(d)>6){if(d>0){closeP();if(y>$('.hero').offsetHeight+bar.offsetHeight&&!bar.contains(document.activeElement))bar.classList.add('hide')}else bar.classList.remove('hide');lastY=y}
+  tick=false})},{passive:true});
+ bar.addEventListener('focusin',()=>bar.classList.remove('hide'))}
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeP()});
 $('#tPrio').onclick=()=>tog('#tPrio','#pPrio');$('#tRate').onclick=()=>tog('#tRate','#pRate');
 document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){st.w[k]=+e.target.value;$('#o-'+k).textContent=e.target.value;render()}
