@@ -65,8 +65,10 @@ a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
 .btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 .btn[aria-expanded=true]{border-color:var(--ink)}
-.panel{display:none;border-top:1px solid var(--line);background:var(--soft)}
-.panel.open{display:block}
+.panel{display:none;position:absolute;left:0;right:0;top:100%;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--soft);box-shadow:0 14px 30px rgba(0,0,0,.18)}
+.panel.open{display:block;max-height:min(62vh,560px);overflow-y:auto;overscroll-behavior:contain}
+.pfoot{position:sticky;bottom:0;display:flex;justify-content:flex-end;padding:10px max(5vw,16px);background:var(--soft);border-top:1px solid var(--line)}
+@media(max-width:700px){.bar .wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:8px}.bar .wrap>*{flex:none}.seg{flex-wrap:nowrap}.seg button{white-space:nowrap}}
 .panel .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px 40px;padding:18px max(5vw,16px)}
 .w{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 2em;gap:10px;align-items:center}
 .w label{font-size:14px}.w output{text-align:right;font-weight:600}
@@ -94,6 +96,7 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
     <label class="chip" style="display:inline-flex;align-items:center;gap:8px"><input type="checkbox" id="engOnly"> Chỉ chương trình học hoàn toàn bằng tiếng Anh</label>
     <p class="small" id="cityNote"></p></div>
   </div>
+  <div class="pfoot"><button class="btn pri" data-close>Xong</button></div>
  </div>
  <div class="panel" id="pRate">
   <div class="wrap">
@@ -101,6 +104,7 @@ input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
     <div class="rates" id="rates"></div>
     <p class="small">Mặc định theo tỷ giá chuyển khoản Vietcombank tham khảo đầu tháng 12/2026; TWD là ước tính. Sửa số nào, toàn trang tính lại ngay. <button class="chip" id="rReset">Khôi phục mặc định</button></p></div>
   </div>
+  <div class="pfoot"><button class="btn pri" data-close>Xong</button></div>
  </div>
 </nav>
 
@@ -488,7 +492,10 @@ function draw(){const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;
 const ro=new ResizeObserver(draw);ro.observe($('#mapfig'));
 
 /* events */
-function tog(btn,panel){const o=!$(panel).classList.contains('open');$(panel).classList.toggle('open',o);$(btn).setAttribute('aria-expanded',o)}
+function closeP(){for(const[b,pn]of[['#tPrio','#pPrio'],['#tRate','#pRate']]){$(pn).classList.remove('open');$(b).setAttribute('aria-expanded','false')}}
+function tog(btn,panel){const o=!$(panel).classList.contains('open');closeP();$(panel).classList.toggle('open',o);$(btn).setAttribute('aria-expanded',o)}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.bar'))closeP()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeP()});
 $('#tPrio').onclick=()=>tog('#tPrio','#pPrio');$('#tRate').onclick=()=>tog('#tRate','#pRate');
 document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){st.w[k]=+e.target.value;$('#o-'+k).textContent=e.target.value;render()}
  const r=e.target.dataset.r;if(r){const v=parseFloat(e.target.value);if(v>0){st.r[r]=v;render();schHTML();if(cur)paintD()}}});
@@ -504,10 +511,11 @@ document.addEventListener('click',e=>{
  if(t.dataset.h){st.hh=+t.dataset.h;ctrl();render();return}
  if(t.dataset.c){const c=t.dataset.c;st.c=st.c.includes(c)?st.c.filter(x=>x!==c):[...st.c,c];t.setAttribute('aria-pressed',st.c.includes(c));render();return}
  if(t.dataset.p){st.w={...PRE[t.dataset.p]};ctrl();render();return}
- if(t.dataset.city){st.city=st.city===t.dataset.city?null:t.dataset.city;render();$('#rank').scrollIntoView({behavior:'smooth'})}
+ if(t.dataset.city){closeP();st.city=st.city===t.dataset.city?null:t.dataset.city;render();$('#rank').scrollIntoView({behavior:'smooth'})}
 });
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&$('#drawer').classList.contains('on')){closeD();return}
+ if(e.key==='Escape'){closeP();return}
  if((e.key==='Enter'||e.key===' ')&&e.target.matches('.row,[data-city]')){e.preventDefault();e.target.click()}
  if($('#drawer').classList.contains('on')&&e.key==='Tab'){const f=[...$('#drawer').querySelectorAll('button,a,summary,input')].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],b=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}}
 });
